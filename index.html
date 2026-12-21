@@ -1652,8 +1652,8 @@
 
   <script>
 // แทน google.script.run ด้วย Supabase (ใส่ค่าจริง 2 บรรทัดนี้ ใช้คีย์ publishable เท่านั้น)
-const SB_URL = 'https://xxxx.supabase.co';
-const SB_KEY = 'sb_publishable_xxx';
+const SB_URL = 'https://dqqlqlbnqmmxouscquzc.supabase.co';
+const SB_KEY = 'sb_publishable_JBkvPEpoXBDdIXIrrbF1Wg_AOcfLVx_';
 (() => {
   const rpc = async (fn, body) => {
     const r = await fetch(SB_URL + '/rest/v1/rpc/' + fn, {method: 'POST', headers: {apikey: SB_KEY, 'Content-Type': 'application/json'}, body: JSON.stringify(body)});
