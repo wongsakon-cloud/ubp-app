@@ -1652,8 +1652,8 @@
 
   <script>
 // แทน google.script.run ด้วย Supabase (ใส่ค่าจริง 2 บรรทัดนี้ ใช้คีย์ publishable เท่านั้น)
-const SB_URL = 'https://dqqlqlbnqmmxouscquzc.supabase.co';
-const SB_KEY = 'sb_publishable_JBkvPEpoXBDdIXIrrbF1Wg_AOcfLVx_';
+const SB_URL = 'https://xxxx.supabase.co';
+const SB_KEY = 'sb_publishable_xxx';
 (() => {
   const rpc = async (fn, body) => {
     const r = await fetch(SB_URL + '/rest/v1/rpc/' + fn, {method: 'POST', headers: {apikey: SB_KEY, 'Content-Type': 'application/json'}, body: JSON.stringify(body)});
@@ -5273,9 +5273,19 @@ const SB_KEY = 'sb_publishable_JBkvPEpoXBDdIXIrrbF1Wg_AOcfLVx_';
               ${chk('lkAdd', L.add !== false, 'แจ้งเมื่อ <b>เติมสต็อก</b>')}
             </div>
           </div>
+          <div style="display:flex;flex-direction:column;gap:12px;margin-top:16px">
+            ${chk('lbOn', L.baseOn, '<b>ส่งเข้า Lark Base</b> (Automation Webhook)')}
+            <label>Lark Base Webhook URL
+              <input id="lbUrl" autocomplete="off" placeholder="${L.hasBaseUrl ? 'บันทึกไว้แล้ว (…' + esc(L.baseTail) + ') — เว้นว่างเพื่อใช้ค่าเดิม' : 'https://…'}">
+            </label>
+            <label>Bearer Token (ถ้ามี)
+              <input id="lbToken" type="password" autocomplete="off" placeholder="เว้นว่างเพื่อใช้ค่าเดิม">
+            </label>
+            <button class="soft" onclick="call('testBase',{},()=>say('ส่งแถวทดสอบแล้ว ตรวจดูใน Lark Base'))" ${L.hasBaseUrl ? '' : 'disabled'}>ส่งทดสอบเข้า Lark Base</button>
+          </div>
           <div class="row" style="justify-content:flex-end;margin-top:16px;margin-bottom:0">
             <button class="soft" onclick="call('testLark',{},()=>say('✅ ส่งข้อความทดสอบแล้ว ตรวจดูในกลุ่ม Lark'))" ${L.hasUrl ? '' : 'disabled'}>ส่งข้อความทดสอบ</button>
-            <button class="go" onclick="call('saveLark',{url:val('lkUrl'),secret:val('lkSecret'),on:$('lkOn').checked,out:$('lkOut').checked,add:$('lkAdd').checked})">บันทึกการตั้งค่า</button>
+            <button class="go" onclick="call('saveLark',{url:val('lkUrl'),secret:val('lkSecret'),on:$('lkOn').checked,out:$('lkOut').checked,add:$('lkAdd').checked,baseUrl:val('lbUrl'),baseToken:val('lbToken'),baseOn:$('lbOn').checked})">บันทึกการตั้งค่า</button>
           </div>
           <b style="display:block;font-size:13.5px;margin:20px 0 6px">👤 ผูกชื่อผู้ใช้กับบัญชี Lark (แสดงรูปและชื่อคนทำรายการในการ์ด)</b>
           <small style="display:block;margin-bottom:8px">ใส่ <b>open_id</b> (ขึ้นต้นด้วย ou_) เพื่อให้แสดงรูปโปรไฟล์ หรือใส่อีเมล Lark เพื่อ @mention • ถ้าไม่ใส่ จะแสดงเฉพาะชื่อ</small>
