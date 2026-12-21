@@ -1586,6 +1586,7 @@ const SB_KEY = 'sb_publishable_JBkvPEpoXBDdIXIrrbF1Wg_AOcfLVx_';
         testLarkBase: { wait: 'กำลังส่งทดสอบ Lark Base', ok: 'ส่งเข้า Lark Base สำเร็จ', del: false },
         swapEquipment:{ wait: 'กำลังบันทึกการสลับอุปกรณ์', ok: 'สลับตำแหน่งอุปกรณ์เรียบร้อย', del: false },
         updateEqStatus:{ wait: 'กำลังอัปเดตสถานะอุปกรณ์', ok: 'เปลี่ยนสถานะเรียบร้อย', del: false },
+        addEquipment: { wait: 'กำลังเพิ่มอุปกรณ์', ok: 'เพิ่มอุปกรณ์เรียบร้อย', del: false },
         moveEqToSky:  { wait: 'กำลังย้ายไป Office SKY', ok: 'ย้ายไป Office SKY เรียบร้อย', del: false },
         replaceEqSn:  { wait: 'กำลังบันทึกการเปลี่ยน S/N', ok: 'อัปเดต S/N เรียบร้อย', del: false }
       };
@@ -3356,6 +3357,29 @@ const SB_KEY = 'sb_publishable_JBkvPEpoXBDdIXIrrbF1Wg_AOcfLVx_';
       $('dlg').showModal();
     }
 
+    function openEqAdd() {
+      if (!S.me || !S.me.admin) return say('⚠️ เฉพาะแอดมินเท่านั้น');
+      const all = eqData.equipment || [], uniq = f => [...new Set(all.map(x => x[f]).filter(Boolean))].sort();
+      const dl = (id, list) => `<datalist id="${id}">${list.map(v => `<option value="${esc(v)}">`).join('')}</datalist>`;
+      const fld = (id, label, ph, list) => `<div class="ubp-field"><label class="ubp-label">${label}</label><input id="${id}" autocomplete="off" placeholder="${ph || ''}" ${list ? `list="${id}L"` : ''}>${list ? dl(id + 'L', uniq(list)) : ''}</div>`;
+      $('dlg').style.maxWidth = '560px';
+      $('dlg').innerHTML = `
+        <h3 style="margin:0 0 10px">เพิ่มอุปกรณ์ใหม่</h3>
+        <div class="row-2">${fld('eaDev', 'ชนิดอุปกรณ์ *', 'เช่น ATB', 'device')}${fld('eaSys', 'System', '', 'system')}</div>
+        <div class="row-2">${fld('eaPro', 'Product', '', '')}${fld('eaPro2', 'Product 2', '', '')}</div>
+        <div class="row-2">${fld('eaSn', 'Serial Number', '', '')}${fld('eaAsset', 'Asset', '', '')}</div>
+        <div class="row-2">${fld('eaLoc', 'Location', 'เช่น Counter Check-in 1', 'location')}${fld('eaLoc2', 'Location 2 (จุดติดตั้ง) *', 'เช่น Check-in 1', 'location2')}</div>
+        <div class="row-2">${fld('eaEq', 'Equipment Name', 'เช่น ATB-01', '')}
+          <div class="ubp-field"><label class="ubp-label">สถานะ</label><select id="eaSt">${EQ_STATUS_OPTS.map(v => `<option>${esc(v)}</option>`).join('')}</select></div></div>
+        <div class="ubp-field"><label class="ubp-label">หมายเหตุ</label><textarea id="eaNote" rows="2"></textarea></div>
+        <small style="color:var(--text-muted)">* จำเป็น และต้องมี S/N หรือ Asset อย่างน้อย 1 อย่าง</small>
+        <div style="display:flex;gap:8px;justify-content:flex-end;margin-top:10px">
+          <button onclick="$('dlg').close()">ปิด</button>
+          <button class="go" onclick="call('addEquipment',{device:val('eaDev').trim(),system:val('eaSys').trim(),product:val('eaPro').trim(),product2:val('eaPro2').trim(),sn:val('eaSn').trim(),asset:val('eaAsset').trim(),location:val('eaLoc').trim(),location2:val('eaLoc2').trim(),eqName:val('eaEq').trim(),status:val('eaSt'),note:val('eaNote').trim()},()=>renderEqOnly())">เพิ่มอุปกรณ์</button>
+        </div>`;
+      $('dlg').showModal();
+    }
+
     function renderEqOnly() {
       if (page === 'eq' || page === 'eqreg') render();
     }
@@ -3475,6 +3499,7 @@ const SB_KEY = 'sb_publishable_JBkvPEpoXBDdIXIrrbF1Wg_AOcfLVx_';
             <div class="card-head-title"><span class="card-icon-box">${svgI('list')}</span><span>ทะเบียนอุปกรณ์ทั้งหมด (${rows.length} / ${total})</span></div>
             <div class="head-actions" style="display:flex;gap:8px;align-items:center">
               ${eqRefreshBtn()}
+              ${isAdmin ? '<button class="go" onclick="openEqAdd()">+ เพิ่มอุปกรณ์</button>' : ''}
               <button onclick="eqRegFilt={q:'',sys:'',dev:'',st:'',loc:''};renderEqOnly()">ล้างตัวกรอง</button>
             </div>
           </div>
